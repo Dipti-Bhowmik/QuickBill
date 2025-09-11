@@ -186,6 +186,7 @@ export const getStaffPerformance = async (req, res) => {
 export const getStaffProfileWithStats = async (req, res) => {
   try {
     const { id } = req.params;
+    console.log("Fetching profile for staff ID:", id);
 
     const staff = await Staff.findById(id).select('-password');
     if (!staff) return res.status(404).json({ message: 'Staff not found' });

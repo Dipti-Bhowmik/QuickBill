@@ -44,8 +44,9 @@ const Top = ({ toggleSidebar }) => {
               </span>
               <img
                 className="img-profile rounded-circle"
-                src={photo}
+                src={photo||'/img/undraw_profile.svg'}
                 alt="User profile"
+                onError={(e) => (e.target.src = '/img/undraw_profile.svg')}
               />
             </a>
 

@@ -1,6 +1,7 @@
 import { configureStore, combineReducers } from '@reduxjs/toolkit';
 import userReducer from './slices/userSlice';
-import dashboardReducer from './slices/dashboardSlice'; // ✅ Add this
+import dashboardReducer from './slices/dashboardSlice';
+import billReducer from './slices/billSlice'; 
 import storage from 'redux-persist/lib/storage';
 import { persistReducer, persistStore } from 'redux-persist';
 
@@ -8,13 +9,14 @@ import { persistReducer, persistStore } from 'redux-persist';
 const persistConfig = {
   key: 'root',
   storage,
-  whitelist: ['user'], // ✅ Only persist user (you typically don't persist dashboard data)
+  whitelist: ['user', 'bill'], // ✅ Persist user and bill 
 };
 
 // 🔗 Combine all reducers
 const rootReducer = combineReducers({
   user: userReducer,
   dashboard: dashboardReducer,
+  bill: billReducer, 
 });
 
 // 🔁 Persisted Reducer

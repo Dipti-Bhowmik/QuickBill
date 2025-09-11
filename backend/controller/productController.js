@@ -204,7 +204,7 @@ export const updateProduct = async (req, res) => {
   }
 };
 
-// ❌ Delete ProductType + barcodes + image
+// Delete ProductType + barcodes + image
 export const deleteProduct = async (req, res) => {
   try {
     const type = await ProductType.findById(req.params.id);

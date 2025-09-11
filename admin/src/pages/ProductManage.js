@@ -1,13 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 import Barcode from 'react-barcode';
 import { toast } from 'react-toastify';
 import axios from '../utils/axiosInstance';
 import 'react-toastify/dist/ReactToastify.css';
+import { fetchProducts,fetchForecast } from "../redux/slices/dashboardSlice";
 
 function ProductManage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const isEdit = Boolean(id);
 
   const [productType, setProductType] = useState({
@@ -22,7 +25,7 @@ function ProductManage() {
 
   const [barcode, setBarcode] = useState('');
 
-  // ✅ Load product if in edit mode
+  
   useEffect(() => {
  const fetchProduct = async () => {
   try {
@@ -40,7 +43,7 @@ function ProductManage() {
       setBarcode(data.barcodes[0]);
     }
   } catch (err) {
-    console.error('❌ Error fetching product:', err);
+    console.error('Error fetching product:', err);
     toast.error("Failed to load product");
   }
 };
@@ -80,16 +83,17 @@ const handleSubmit = async (e) => {
     });
 
     toast.success(isEdit ? "Product updated" : "Product added");
+    dispatch(fetchProducts());
 
     if (!isEdit && result.barcode) {
       setBarcode(result.barcode);
-      setTimeout(() => navigate('/products'), 5000);
+      setTimeout(() => navigate('/products'), 10000);
     }
 
     if (isEdit) navigate('/products');
   } catch (err) {
-    console.error("❌ Submission error:", err);
-    toast.error("Error submitting product");
+    console.error("Submission error:", err);
+    toast.error("Error submitting product !");
   }
 };
 

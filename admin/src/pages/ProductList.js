@@ -2,28 +2,30 @@ import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import Barcode from 'react-barcode';
-import { fetchProducts,fetchForecast } from "../redux/slices/dashboardSlice";
+import axios from '../utils/axiosInstance';
+import { toast } from 'react-toastify';
+import { fetchProducts, fetchForecast } from "../redux/slices/dashboardSlice";
 
 function ProductList() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const uname = localStorage.getItem("uname");
-  const role = localStorage.getItem("role");
 
   const reduxProducts = useSelector(state => state.dashboard.stats.products);
   const reduxForecast = useSelector(state => state.dashboard.stats.forecast);
-
+  const role = useSelector(state => state.user.role);
+  const token =useSelector((state) => state.user.token);;
   const [products, setLocalProducts] = useState([]);
   const [groupedView, setGroupedView] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-
-  // 🔁 Fetch on refresh if Redux is empty
+  const [deleteId, setDeleteId] = useState(null); 
+  const [showModal, setShowModal] = useState(false);
+  // Fetch on refresh if Redux is empty
   useEffect(() => {
     if (!reduxProducts?.length) dispatch(fetchProducts());
     if (!reduxForecast?.labels?.length) dispatch(fetchForecast());
   }, [dispatch, reduxProducts.length, reduxForecast.length]);
 
-  // 🔄 Update local state based on view type
+  // Update local state based on view type
   useEffect(() => {
     if (!groupedView) {
       setLocalProducts(reduxProducts);
@@ -54,30 +56,60 @@ function ProductList() {
           return;
         }
       }
-      else{
-      const merged = reduxForecast.map((forecastItem) => {
-        const fullItem = reduxProducts.find(p => p.name === forecastItem.name) || {};
-        const combined = { ...fullItem, ...forecastItem };
+      else {
+        const merged = reduxForecast.map((forecastItem) => {
+          const fullItem = reduxProducts.find(p => p.name === forecastItem.name) || {};
+          const combined = { ...fullItem, ...forecastItem };
 
-        // ✅ Log available fields
-        console.log(`Merged product: ${combined.name || 'Unknown'}`, {
-          price: combined.price,
-          stock: combined.stock,
-          forecastDaysLeft: combined.forecastDaysLeft,
-          category: combined.category,
-          barcodes: combined.barcodes
+          // Log available fields
+          // console.log(`Merged product: ${combined.name || 'Unknown'}`, {
+          //   price: combined.price,
+          //   stock: combined.stock,
+          //   forecastDaysLeft: combined.forecastDaysLeft,
+          //   category: combined.category,
+          //   barcodes: combined.barcodes
+          // });
+
+          return combined;
         });
-
-        return combined;
-      });
-      setLocalProducts(merged);
-    }
+        setLocalProducts(merged);
+      }
     }
   }, [groupedView, reduxProducts, reduxForecast]);
 
   const filtered = products.filter(p =>
     p.name?.toLowerCase().includes(searchQuery.toLowerCase())
   );
+  const confirmDelete = (id) => {
+    setDeleteId(id);
+    setShowModal(true);
+  };
+  
+const handleDelete = async () => {
+  if (!deleteId) return;
+
+  try {
+    const res = await axios.delete(`/products/${deleteId}`);
+
+
+    console.log("Delete response:", res.data);
+    setShowModal(false);
+    toast.success("Product deleted successfully!");
+
+    setLocalProducts((prev) => prev.filter((p) => p._id !== deleteId));
+    dispatch(fetchProducts());
+    toast.success("Product deleted successfully!");
+    setShowModal(false);
+    setDeleteId(null);
+  } catch (err) {
+    console.error("Delete error:", err.response?.data || err.message);
+    toast.error("Error deleting product!");
+  }
+};
+
+
+  
+
 
   return (
     <div id="wrapper">
@@ -194,11 +226,12 @@ function ProductList() {
                             </button>
                             <button
                               className="btn btn-sm btn-danger"
-                              onClick={() => alert("Product delete handled externally")}
+                              onClick={() => confirmDelete(product._id)}
                               disabled={!product._id}
                             >
                               <i className="fas fa-trash-alt"></i>
                             </button>
+
                           </td>
                         )}
                       </tr>
@@ -213,6 +246,39 @@ function ProductList() {
                 </tbody>
               </table>
             </div>
+            {showModal && (
+              <div className="modal fade show d-block" tabIndex="-1" role="dialog">
+                <div className="modal-dialog modal-dialog-centered" role="document">
+                  <div className="modal-content">
+                    <div className="modal-header">
+                      <h5 className="modal-title">Confirm Delete</h5>
+                      <button type="button" className="close" onClick={() => setShowModal(false)}>
+                        <span>&times;</span>
+                      </button>
+                    </div>
+                    <div className="modal-body">
+                      <p>Are you sure you want to delete this product?</p>
+                    </div>
+                    <div className="modal-footer">
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={() => setShowModal(false)}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-danger"
+                        onClick={handleDelete}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
 
           </div>
         </div>

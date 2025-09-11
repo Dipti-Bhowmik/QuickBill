@@ -4,8 +4,8 @@ import { toast } from 'react-toastify';
 import {useSelector} from 'react-redux';
 
 function MyProfile() {
-  const token = localStorage.getItem('token');
-  const staffId = localStorage.getItem('staffId');
+  const token =useSelector((state) => state.user.token);;
+  const staffId = useSelector((state) => state.user.staffId);
   const {name,photo}= useSelector((state)=>state.user)
 
   const [user, setUser] = useState(null);
@@ -29,7 +29,7 @@ function MyProfile() {
       //   localStorage.setItem('photo', res.data.profileImageUrl);
       // }
     } catch (err) {
-      toast.error('❌ Failed to fetch profile');
+      toast.error('Failed to fetch profile !');
     }
   };
 
@@ -58,7 +58,7 @@ function MyProfile() {
         },
       });
 
-      toast.success('✅ Profile photo updated');
+      toast.success('Profile photo updated !');
 
       // Update image and name locally
       const newPhoto = res.data.photo || '';
@@ -70,8 +70,8 @@ function MyProfile() {
       setPhotoFile(null);
       setPreview(null);
     } catch (err) {
-      console.error('❌ Upload error:', err);
-      toast.error('❌ Failed to update photo');
+      console.error(' Upload error:', err);
+      toast.error(' Failed to update photo !');
     }
   };
 
@@ -91,10 +91,10 @@ function MyProfile() {
         }
       );
 
-      toast.success('✅ Password changed');
+      toast.success(' Password changed Successfully !');
       setPasswords({ currentPassword: '', newPassword: '', confirm: '' });
     } catch (err) {
-      toast.error('❌ Incorrect current password');
+      toast.error('Incorrect current password !');
     }
   };
 

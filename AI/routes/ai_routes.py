@@ -24,7 +24,7 @@ def get_user_from_token(request):
         return {
             "_id": ObjectId(decoded["id"]),
             "role": decoded.get("role"),
-            "name": decoded.get("name")  # updated key from 'username' to 'name'
+            "name": decoded.get("name")  
         }
     except jwt.ExpiredSignatureError:
         print("Token has expired.")
